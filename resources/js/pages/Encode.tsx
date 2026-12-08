@@ -1,10 +1,10 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
 import { AppShell } from '@/components/AppShell';
 import { HttpError, http } from '@/lib/http';
 import { formatBytes } from '@/lib/format';
-import type { Access, EncodeResult } from '@/lib/types';
+import type { Access, EncodeResult, SharedProps } from '@/lib/types';
 
 type Props = {
     access: Access;
@@ -21,24 +21,29 @@ end
 Players.PlayerAdded:Connect(onJoin)`;
 
 const profiles = [
-    { id: 'light', label: 'Light', rank: 1 },
-    { id: 'standard', label: 'Standard', rank: 2 },
-    { id: 'max', label: 'Max', rank: 3 },
+    { id: 'light', label: 'Light', rank: 1, note: 'fast, small' },
+    { id: 'standard', label: 'Standard', rank: 2, note: 'balanced' },
+    { id: 'max', label: 'Max', rank: 3, note: 'deepest' },
 ];
 
 export default function Encode({ access }: Props) {
+    const { auth } = usePage<SharedProps>().props;
+
     const ceiling = profiles.find((profile) => profile.id === (access.profile || 'light'))?.rank ?? 1;
+    const maxLayers = Math.max(1, access.max_layers || 1);
 
     const [name, setName] = useState('player.lua');
     const [source, setSource] = useState(sample);
-    const [profile, setProfile] = useState(access.profile || 'standard');
-    const [watermark, setWatermark] = useState('');
-    const [bind, setBind] = useState('');
+    const [profile, setProfile] = useState(auth?.default_profile || access.profile || 'standard');
+    const [layers, setLayers] = useState(Math.min(maxLayers, Math.max(1, auth?.default_layers || 6)));
+    const [watermark, setWatermark] = useState(auth?.default_watermark ?? '');
+    const [bind, setBind] = useState(auth?.default_bind ?? '');
     const [expires, setExpires] = useState('');
     const [seed, setSeed] = useState('');
     const [antiDebug, setAntiDebug] = useState(true);
     const [antiTamper, setAntiTamper] = useState(true);
     const [pack, setPack] = useState(true);
+    const [sigil, setSigil] = useState(true);
 
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -47,8 +52,12 @@ export default function Encode({ access }: Props) {
 
     const bytes = useMemo(() => new TextEncoder().encode(source).length, [source]);
     const lines = useMemo(() => source.split('\n').length, [source]);
-
     const allowed = access.unlimited || access.plan !== null;
+
+    function chooseProfile(next: string) {
+        setProfile(next);
+        setLayers((current) => Math.min(current, maxLayers));
+    }
 
     async function submit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -60,6 +69,8 @@ export default function Encode({ access }: Props) {
             name: name.trim() || 'untitled.lua',
             source,
             profile,
+            layers,
+            sigil,
             watermark: watermark.trim(),
             anti_debug: antiDebug,
             anti_tamper: antiTamper,
@@ -111,10 +122,23 @@ export default function Encode({ access }: Props) {
         URL.revokeObjectURL(url);
     }
 
+    function loadFile(file: File | undefined) {
+        if (!file) {
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            setSource(String(reader.result ?? ''));
+            setName(file.name);
+        };
+        reader.readAsText(file);
+    }
+
     return (
         <AppShell
             title="Encode"
-            lead="Paste the chunk, choose the profile, and the engine returns a file that runs the same."
+            description="Protect a Lua chunk and tune how deep the stack runs."
+            lead="Paste the chunk, pick a profile, then set how many layers the loader stacks. The engine clamps the dial to whatever your window unlocks."
             actions={
                 <Link href="/jobs" className="btn btn--secondary">
                     Job history
@@ -131,22 +155,31 @@ export default function Encode({ access }: Props) {
                 </div>
             ) : null}
 
-            <form onSubmit={submit} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <form onSubmit={submit} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
                 <section className="card overflow-hidden">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
-                        <div className="flex items-center gap-3">
-                            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                        <div className="flex min-w-0 items-center gap-3">
+                            <span className="h-1.5 w-1.5 flex-none rounded-full bg-accent" />
                             <input
                                 aria-label="File name"
                                 value={name}
                                 onChange={(event) => setName(event.target.value)}
-                                className="w-[180px] border-0 bg-transparent p-0 text-[14px] text-ink"
+                                className="w-[180px] min-w-0 border-0 bg-transparent p-0 text-[14px] text-ink"
                                 placeholder="player.lua"
                             />
                         </div>
-                        <div className="flex items-center gap-4 text-[12px] text-faint">
+                        <div className="flex flex-wrap items-center gap-3 text-[12px] text-faint">
                             <span className="mono">{lines} lines</span>
                             <span className="mono">{formatBytes(bytes)}</span>
+                            <label className="btn btn--quiet btn--sm cursor-pointer">
+                                <input
+                                    type="file"
+                                    accept=".lua,.luau,.txt,text/plain"
+                                    className="sr-only"
+                                    onChange={(event) => loadFile(event.target.files?.[0])}
+                                />
+                                Load file
+                            </label>
                             <button
                                 type="button"
                                 className="btn btn--quiet btn--sm"
@@ -159,7 +192,7 @@ export default function Encode({ access }: Props) {
 
                     <textarea
                         aria-label="Lua source"
-                        className="field code min-h-[380px] w-full resize-y rounded-none border-0 bg-sunken p-5 text-[13px] leading-[1.7] focus:bg-sunken"
+                        className="field code min-h-[360px] w-full resize-y rounded-none border-0 bg-sunken p-5 text-[13px] leading-[1.7] focus:bg-sunken"
                         spellCheck={false}
                         value={source}
                         onChange={(event) => setSource(event.target.value)}
@@ -167,31 +200,69 @@ export default function Encode({ access }: Props) {
 
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-[12px] text-faint">
                         <span>Target: Lua 5.1, runs on Luau</span>
-                        <span className="mono">profile {profile}</span>
+                        <span className="mono">
+                            {profile} · {layers} layer{layers === 1 ? '' : 's'}
+                        </span>
                     </div>
                 </section>
 
                 <aside className="flex flex-col gap-6">
                     <section className="card p-5">
-                        <h2 className="card-title">Settings</h2>
+                        <div className="flex items-start justify-between gap-3">
+                            <h2 className="card-title">Settings</h2>
+                            <span className="tag">{access.unlimited ? '∞' : `cap ${maxLayers}`}</span>
+                        </div>
 
                         <div className="mt-5">
-                            <label htmlFor="profile" className="label mb-2 block text-ink">
-                                Profile
-                            </label>
-                            <select
-                                id="profile"
-                                className="field"
-                                value={profile}
-                                onChange={(event) => setProfile(event.target.value)}
-                            >
-                                {profiles.map((item) => (
-                                    <option key={item.id} value={item.id} disabled={item.rank > ceiling}>
-                                        {item.label}
-                                        {item.rank > ceiling ? ' (needs a higher plan)' : ''}
-                                    </option>
-                                ))}
-                            </select>
+                            <p className="label mb-2 text-ink">Profile</p>
+                            <div className="seg w-full" role="group" aria-label="Profile">
+                                {profiles.map((item) => {
+                                    const locked = item.rank > ceiling;
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            className="flex-1"
+                                            aria-pressed={profile === item.id}
+                                            disabled={locked}
+                                            title={locked ? 'Needs a higher plan' : item.note}
+                                            onClick={() => chooseProfile(item.id)}
+                                        >
+                                            {item.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="mt-5">
+                            <div className="flex items-end justify-between gap-3">
+                                <label htmlFor="layers" className="label text-ink">
+                                    Depth
+                                </label>
+                                <span className="mono text-[13px] text-ink">
+                                    {layers} layer{layers === 1 ? '' : 's'}
+                                </span>
+                            </div>
+                            <input
+                                id="layers"
+                                type="range"
+                                className="dial mt-2"
+                                min={1}
+                                max={maxLayers}
+                                step={1}
+                                value={layers}
+                                disabled={maxLayers <= 1}
+                                onChange={(event) => setLayers(Number(event.target.value))}
+                            />
+                            <div className="ticks">
+                                <span>1</span>
+                                <span>{maxLayers}</span>
+                            </div>
+                            <p className="mt-2 text-[12px] leading-relaxed text-faint">
+                                Each layer adds a stream pass inside the loader and a transform round. Deeper runs
+                                slower on first load, never on repeat.
+                            </p>
                         </div>
 
                         <div className="mt-4">
@@ -254,25 +325,35 @@ export default function Encode({ access }: Props) {
                         </div>
 
                         <div className="mt-5 flex flex-col gap-3 border-t border-line pt-5">
-                            {[
-                                ['Anti-debug', antiDebug, setAntiDebug],
-                                ['Anti-tamper', antiTamper, setAntiTamper],
-                                ['Pack output', pack, setPack],
-                            ].map(([label, value, setter]) => (
-                                <label key={label as string} className="flex items-center justify-between gap-3 text-[14px]">
-                                    <span className="text-muted">{label as string}</span>
-                                    <input
-                                        type="checkbox"
-                                        className="h-4 w-4 accent-accent"
-                                        checked={value as boolean}
-                                        onChange={(event) => (setter as (v: boolean) => void)(event.target.checked)}
-                                    />
+                            {(
+                                [
+                                    ['Anti-debug', antiDebug, setAntiDebug],
+                                    ['Anti-tamper', antiTamper, setAntiTamper],
+                                    ['Pack output', pack, setPack],
+                                    ['Glyph seal', sigil, setSigil],
+                                ] as const
+                            ).map(([label, value, setter]) => (
+                                <label key={label} className="flex items-center justify-between gap-3 text-[14px]">
+                                    <span className="text-muted">{label}</span>
+                                    <span className="switch">
+                                        <input
+                                            type="checkbox"
+                                            checked={value}
+                                            onChange={(event) => setter(event.target.checked)}
+                                            aria-label={label}
+                                        />
+                                        <span />
+                                    </span>
                                 </label>
                             ))}
                         </div>
                     </section>
 
-                    <button type="submit" className="btn btn--primary w-full" disabled={pending || !allowed || !source.trim()}>
+                    <button
+                        type="submit"
+                        className="btn btn--primary w-full"
+                        disabled={pending || !allowed || !source.trim()}
+                    >
                         {pending ? 'Running the engine…' : 'Protect script'}
                     </button>
 
@@ -304,7 +385,15 @@ export default function Encode({ access }: Props) {
                         </div>
                     </div>
 
-                    <div className="card overflow-hidden">
+                    <div className="console overflow-hidden">
+                        <div className="console__bar">
+                            <span className="mono text-[11px] tracking-[0.1em] text-panel-faint uppercase">
+                                protected.lua
+                            </span>
+                            <span className="glyph-rail max-w-[55%] text-panel-faint" aria-hidden="true">
+                                ⟁⟂⟃⟄⟅⟆ ⧉⧊⧋⧌ ⌀⌁⌃⌄ ᛝᛞᛟ ᚠᚢᚦᚨ ✦✧✩
+                            </span>
+                        </div>
                         <pre className="code max-h-[420px] overflow-auto p-5 text-[12px] leading-[1.7] text-panel-muted">
                             <code>{result.output}</code>
                         </pre>

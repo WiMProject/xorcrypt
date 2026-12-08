@@ -65,7 +65,7 @@ func (p *Protect) Run(ctx context.Context, c *console.Console) error {
 		return nil
 	}
 
-	c.Stepf("%s  %d -> %d bytes  strings=%d numbers=%d states=%d dead=%d",
+	c.Stepf("%s  %d -> %d bytes  strings=%d numbers=%d flattened=%d dead=%d",
 		filepath.Base(path), res.Stats.BytesIn, res.Stats.BytesOut,
 		res.Stats.Strings, res.Stats.Numbers, res.Stats.Flattened, res.Stats.Dead)
 

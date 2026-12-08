@@ -15,4 +15,5 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000009_create_credit_transactions_table", Run: createCreditTransactionsTable},
 	{Name: "0001_01_01_000010_create_license_keys_table", Run: createLicenseKeysTable},
 	{Name: "0001_01_01_000011_add_phone_to_users_table", Run: addPhoneToUsersTable},
+	{Name: "0001_01_01_000012_add_workspace_prefs_to_users_table", Run: addWorkspacePrefsToUsersTable},
 }

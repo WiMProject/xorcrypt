@@ -8,7 +8,8 @@ import { formatBytes, formatDateTime } from '@/lib/format';
 type Stats = {
     strings: number;
     numbers: number;
-    states: number;
+    flattened?: number;
+    states?: number;
     dead: number;
     layers: number;
 };
@@ -167,8 +168,8 @@ export default function JobShow({ job }: Props) {
                                         <dd className="mono text-ink">{stats.numbers}</dd>
                                     </div>
                                     <div className="flex items-center justify-between gap-4">
-                                        <dt className="text-muted">States</dt>
-                                        <dd className="mono text-ink">{stats.states}</dd>
+                                        <dt className="text-muted">Flattened</dt>
+                                        <dd className="mono text-ink">{stats.flattened ?? stats.states ?? 0}</dd>
                                     </div>
                                     <div className="flex items-center justify-between gap-4">
                                         <dt className="text-muted">Dead paths</dt>

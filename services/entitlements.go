@@ -124,6 +124,36 @@ func (a *Access) CheckPayload(size int) error {
 	return nil
 }
 
+// layerCeiling is the deepest dial each transform profile may reach.
+var layerCeiling = map[string]int{"light": 4, "standard": 8, "max": engineMaxLayers}
+
+const engineMaxLayers = 12
+
+// MaxLayers is the deepest layer count the account may request.
+func (a *Access) MaxLayers() int {
+	if a.Unlimited() {
+		return engineMaxLayers
+	}
+	if a.Plan == nil {
+		return 2
+	}
+	if n, ok := layerCeiling[a.Plan.Profile]; ok {
+		return n
+	}
+	return 6
+}
+
+// ClampLayers bounds a requested depth to the account ceiling.
+func (a *Access) ClampLayers(requested int) int {
+	if requested < 1 {
+		requested = 1
+	}
+	if max := a.MaxLayers(); requested > max {
+		return max
+	}
+	return requested
+}
+
 // ErrPayloadTooLarge is returned when the source exceeds the plan cap.
 var ErrPayloadTooLarge = errors.New("services: payload exceeds plan limit")
 

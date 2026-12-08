@@ -23,6 +23,7 @@ type StoreRequest struct {
 	Name       string `json:"name"`
 	Source     string `json:"source"`
 	Profile    string `json:"profile"`
+	Layers     *int   `json:"layers"`
 	Seed       int64  `json:"seed"`
 	Watermark  string `json:"watermark"`
 	Bind       string `json:"bind"`
@@ -30,6 +31,7 @@ type StoreRequest struct {
 	AntiDebug  *bool  `json:"anti_debug"`
 	AntiTamper *bool  `json:"anti_tamper"`
 	Pack       *bool  `json:"pack"`
+	Sigil      *bool  `json:"sigil"`
 }
 
 func (f *StoreRequest) Rules() validation.Rules {
@@ -76,6 +78,11 @@ func Store(r *web.Request) *web.Response {
 	opts := engine.OptionsForProfile(engine.Profile(profile))
 	opts.Seed = form.Seed
 	opts.Watermark = form.Watermark
+	if form.Layers != nil {
+		opts.Layers = access.ClampLayers(*form.Layers)
+	} else {
+		opts.Layers = access.ClampLayers(opts.Layers)
+	}
 	if form.AntiDebug != nil {
 		opts.AntiDebug = *form.AntiDebug
 	}
@@ -84,6 +91,9 @@ func Store(r *web.Request) *web.Response {
 	}
 	if form.Pack != nil {
 		opts.Pack = *form.Pack
+	}
+	if form.Sigil != nil {
+		opts.Sigil = *form.Sigil
 	}
 	if form.Bind != "" {
 		opts.License = &engine.License{

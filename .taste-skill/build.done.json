@@ -1,11 +1,11 @@
 {
  "page": null,
- "url": "http://localhost:8123/",
+ "url": "http://127.0.0.1:8123/",
  "root": null,
- "kind": null,
- "category": null,
- "primary": null,
+ "kind": "software",
+ "category": "Lua code protection",
+ "primary": "Protect a script",
  "rounds": 3,
- "start": "2026-12-08T02:01:03.753Z",
+ "start": "2026-12-08T14:54:01.022Z",
  "by": "gate.mjs --start"
 }

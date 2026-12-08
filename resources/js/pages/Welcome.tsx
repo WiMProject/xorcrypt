@@ -4,6 +4,7 @@ import { ClosingFooter } from '@/components/ClosingFooter';
 import { CodeWindow } from '@/components/CodeWindow';
 import { SiteHeader } from '@/components/SiteHeader';
 import { StatsRow } from '@/components/StatsRow';
+import { Tilt } from '@/components/Tilt';
 import { formatBytes, formatPrice } from '@/lib/format';
 import type { Plan, SharedProps } from '@/lib/types';
 
@@ -131,38 +132,42 @@ export default function Welcome({ plans }: Props) {
                         </div>
 
                         <div className="col-span-12 lg:col-span-6">
-                            <div className="card flex flex-col" data-ui>
-                                <div className="flex items-center justify-between border-b border-line px-6 py-4">
-                                    <span className="mono text-[12px] tracking-[0.08em] text-faint uppercase">
-                                        one sample, light profile
-                                    </span>
-                                    <span className="tag">48 B in</span>
-                                </div>
-                                <div className="grid grid-cols-12 divide-x divide-line">
-                                    <div className="col-span-6 px-6 py-5">
-                                        <p className="label">Bytes out</p>
-                                        <p className="mono mt-2 text-[26px] leading-none text-ink">2,298</p>
-                                        <p className="mt-2 text-[13px] text-faint">From a 48 byte file</p>
+                            <div className="depth">
+                                <Tilt className="sheet depth__stack" max={3}>
+                                    <div className="card flex flex-col" data-ui>
+                                        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+                                            <span className="mono text-[12px] tracking-[0.08em] text-faint uppercase">
+                                                one sample, light profile
+                                            </span>
+                                            <span className="tag">48 B in</span>
+                                        </div>
+                                        <div className="grid grid-cols-12 divide-x divide-line">
+                                            <div className="col-span-6 px-6 py-5">
+                                                <p className="label">Bytes out</p>
+                                                <p className="mono mt-2 text-[26px] leading-none text-ink">2,298</p>
+                                                <p className="mt-2 text-[13px] text-faint">From a 48 byte file</p>
+                                            </div>
+                                            <div className="col-span-6 px-6 py-5">
+                                                <p className="label">Layers</p>
+                                                <p className="mono mt-2 text-[26px] leading-none text-ink">12</p>
+                                                <p className="mt-2 text-[13px] text-faint">dial, one to twelve</p>
+                                            </div>
+                                        </div>
+                                        <div className="border-t border-line bg-panel p-5">
+                                            <p className="label mb-3 text-panel-faint">First line of the output</p>
+                                            <pre className="code whitespace-pre-wrap break-all text-panel-muted">
+                                                <code>{'local _yaKd="n+b#g5G-}W)HjlTMCQmD42%NEy|:~0u<YreSA91.$V,B*{=Z"'}</code>
+                                            </pre>
+                                            <p className="mono mt-3 text-[11px] text-panel-faint">
+                                                no readable string left · 47 chars in, 2,298 out
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center justify-between border-t border-line px-6 py-4 text-[13px] text-muted">
+                                            <span>strings 1 · numbers 2 · states 0</span>
+                                            <span className="mono text-faint">light</span>
+                                        </div>
                                     </div>
-                                    <div className="col-span-6 px-6 py-5">
-                                        <p className="label">Layers</p>
-                                        <p className="mono mt-2 text-[26px] leading-none text-ink">17</p>
-                                        <p className="mt-2 text-[13px] text-faint">Standard and max</p>
-                                    </div>
-                                </div>
-                                <div className="border-t border-line bg-panel p-5">
-                                    <p className="label mb-3 text-panel-faint">First line of the output</p>
-                                    <pre className="code whitespace-pre-wrap break-all text-panel-muted">
-                                        <code>{'local _yaKd="n+b#g5G-}W)HjlTMCQmD42%NEy|:~0u<YreSA91.$V,B*{=Z"'}</code>
-                                    </pre>
-                                    <p className="mono mt-3 text-[11px] text-panel-faint">
-                                        no readable string left · 47 chars in, 2,298 out
-                                    </p>
-                                </div>
-                                <div className="flex items-center justify-between border-t border-line px-6 py-4 text-[13px] text-muted">
-                                    <span>strings 1 · numbers 2 · states 0</span>
-                                    <span className="mono text-faint">light</span>
-                                </div>
+                                </Tilt>
                             </div>
                         </div>
                     </div>
@@ -214,7 +219,7 @@ export default function Welcome({ plans }: Props) {
                         <div className="hidden md:block">
                             <StatsRow
                                 figures={[
-                                    { value: '17', label: 'Transform layers in the standard and max profiles.' },
+                                    { value: '12', label: 'Deepest layer dial, set per job inside your plan ceiling.' },
                                     { value: '3', label: 'Profiles, each with its own ceiling on the plan.' },
                                     { value: '30', label: 'Days the output and the job stay on your account.' },
                                 ]}

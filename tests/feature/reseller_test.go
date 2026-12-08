@@ -57,6 +57,26 @@ func TestResellerGeneratesKeysAndPaysWithCredit(t *testing.T) {
 	})
 }
 
+func TestResellerKeyListReturnsWhatWasIssued(t *testing.T) {
+	client := tests.New(t)
+	client.Seed("plans")
+
+	reseller := client.Create(factories.User, func(u *models.User) {
+		u.Role = models.RoleReseller
+	})
+	grantCredit(t, client, &reseller, 3)
+
+	plan := findPlan(t, client, "starter-10")
+	client.ActingAs(&reseller).PostJSON("/reseller/keys", map[string]any{
+		"plan_id":  plan.ID,
+		"quantity": 2,
+	}).AssertCreated()
+
+	client.ActingAs(&reseller).GetJSON("/reseller/keys").
+		AssertOK().
+		AssertJSONCount("", 2)
+}
+
 func TestResellerCannotSpendMoreCreditThanItHas(t *testing.T) {
 	client := tests.New(t)
 	client.Seed("plans")

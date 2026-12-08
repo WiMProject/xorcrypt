@@ -323,16 +323,57 @@ func Admin(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	resellers, err := model.Query[models.LicenseKey]().WhereEq("status", models.LicenseUnused).Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	since := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, -13)
+	recentJobs, err := model.Query[models.EncodeJob]().
+		WhereGe("created_at", since).
+		OrderByDesc("created_at").
+		Limit(2000).
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	series := make([]map[string]any, 0, 14)
+	buckets := map[string]int{}
+	for _, job := range recentJobs {
+		buckets[job.CreatedAt.UTC().Format("2006-01-02")]++
+	}
+	for i := 0; i < 14; i++ {
+		day := since.AddDate(0, 0, i)
+		key := day.Format("2006-01-02")
+		series = append(series, map[string]any{"day": key, "count": buckets[key]})
+	}
+
+	shipping, err := model.Query[models.EncodeJob]().Latest("created_at").Limit(8).Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	roleCounts := map[string]int{}
+	for _, account := range accounts {
+		roleCounts[account.Role]++
+	}
+
 	return inertia.Render("Admin", inertia.Props{
 		"counters": map[string]any{
 			"users":         users,
 			"jobs":          jobs,
 			"subscriptions": active,
 			"license_keys":  licenseKeys,
+			"unused_keys":   resellers,
+			"admins":        roleCounts[models.RoleAdmin],
+			"resellers":     roleCounts[models.RoleReseller],
 		},
-		"users": accounts,
-		"plans": plans,
-		"auth":  user,
+		"series":   series,
+		"shipping": shipping,
+		"users":    accounts,
+		"plans":    plans,
+		"auth":     user,
 	})
 }
 
@@ -343,8 +384,14 @@ func Profile(r *web.Request) *web.Response {
 		return denied
 	}
 
+	access, err := services.From(r).Access(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Profile", inertia.Props{
 		"account": user,
+		"access":  accessProps(access),
 		"auth":    user,
 	})
 }
@@ -377,6 +424,7 @@ func accessProps(access *services.Access) map[string]any {
 			"expires_at":   nil,
 			"profile":      "",
 			"max_bytes":    0,
+			"max_layers":   2,
 			"unlimited":    false,
 		}
 	}
@@ -387,6 +435,7 @@ func accessProps(access *services.Access) map[string]any {
 		"expires_at":   access.ExpiresAt(),
 		"profile":      access.Profile(),
 		"max_bytes":    access.MaxBytes(),
+		"max_layers":   access.MaxLayers(),
 		"unlimited":    access.Unlimited(),
 	}
 }

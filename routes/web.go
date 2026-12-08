@@ -44,6 +44,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/me", auth.Me)
 	route.Get("/usage", usage.Show)
 	route.Patch("/profile", profile.Update)
+	route.Patch("/profile/password", profile.UpdatePassword)
 	route.Post("/trial", trials.Store)
 
 	route.Post("/encode", encode.Store)
@@ -53,6 +54,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Delete("/keys/{key}", keys.Destroy)
 	route.Post("/redeem", reseller.Redeem)
 
+	route.Get("/reseller/keys", reseller.Index)
 	route.Post("/reseller/keys", reseller.Generate)
 	route.Delete("/reseller/keys/{key}", reseller.Revoke)
 

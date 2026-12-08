@@ -22,14 +22,19 @@ type License struct {
 type PackOptions struct {
 	Seed       int64
 	Chunks     int
+	Layers     int
 	Watermark  string
 	License    *License
 	AntiDebug  bool
 	AntiTamper bool
+	Sigil      bool
 	Alphabet   string
 }
 
 const streamMod = 2147483646
+
+// MaxCryptLayers is the ceiling on stacked stream passes.
+const MaxCryptLayers = 8
 
 func normalizeSeed(seed int64) int64 {
 	s := seed % streamMod
@@ -40,6 +45,19 @@ func normalizeSeed(seed int64) int64 {
 		s = 1
 	}
 	return s
+}
+
+// cryptLayers maps a user-facing layer count onto the number of stream passes
+// that actually run inside the loader.
+func cryptLayers(layers int) int {
+	n := (layers + 1) / 2
+	if n < 1 {
+		n = 1
+	}
+	if n > MaxCryptLayers {
+		n = MaxCryptLayers
+	}
+	return n
 }
 
 // Pack encrypts a finished Lua source string into a chunked, self-decoding
@@ -56,6 +74,8 @@ func Pack(src string, rnd *rand.Rand, opts PackOptions) (string, error) {
 		opts.Alphabet = newAlphabet(rnd)
 	}
 
+	layers := cryptLayers(opts.Layers)
+
 	// Pad to a multiple of four so every chunk divides evenly into base85
 	// groups and no zero bytes leak into the decoded source.
 	data := []byte(src)
@@ -65,9 +85,9 @@ func Pack(src string, rnd *rand.Rand, opts PackOptions) (string, error) {
 
 	chunks := opts.Chunks
 	if chunks <= 0 {
-		chunks = 4 + len(data)/1400
-		if chunks > 24 {
-			chunks = 24
+		chunks = 4 + len(data)/1400 + layers
+		if chunks > 32 {
+			chunks = 32
 		}
 	}
 	if chunks > len(data)/4 {
@@ -93,12 +113,23 @@ func Pack(src string, rnd *rand.Rand, opts PackOptions) (string, error) {
 	order := rnd.Perm(chunks)
 
 	encoded := make([]string, chunks)
-	seeds := make([]int64, chunks)
+	keys := make([][]int64, layers)
+	for l := range keys {
+		keys[l] = make([]int64, chunks)
+	}
 	perm := make([]int, chunks)
+
 	for j, srcIdx := range order {
-		seed := normalizeSeed(opts.Seed + int64(j+1)*7919 + int64(rnd.Intn(65536)))
-		seeds[j] = seed
-		encoded[j] = base85Encode(streamCrypt(raw[srcIdx], seed), opts.Alphabet)
+		buf := raw[srcIdx]
+		for l := 0; l < layers; l++ {
+			seed := normalizeSeed(opts.Seed +
+				int64(j+1)*7919 +
+				int64(l+1)*104729 +
+				int64(rnd.Intn(65536)%32768))
+			keys[l][j] = seed
+			buf = streamCrypt(buf, seed)
+		}
+		encoded[j] = base85Encode(buf, opts.Alphabet)
 		perm[j] = srcIdx + 1
 	}
 
@@ -115,14 +146,21 @@ func Pack(src string, rnd *rand.Rand, opts PackOptions) (string, error) {
 	srcName := sym(rnd, 4)
 	sumName := sym(rnd, 4)
 	loadName := sym(rnd, 4)
+	layerVar := sym(rnd, 2)
 	loopVar := sym(rnd, 2)
+	chunkVar := sym(rnd, 2)
+	stepVar := sym(rnd, 2)
 
 	var b strings.Builder
 
+	if opts.Sigil {
+		b.WriteString(sigil(rnd, opts.Seed))
+	}
+
 	if opts.Watermark != "" {
-		b.WriteString("--[[")
+		b.WriteString("--[[ ⟡ ")
 		b.WriteString(opts.Watermark)
-		b.WriteString("]]\n")
+		b.WriteString(" ⟡ ]]\n")
 	}
 
 	if opts.AntiDebug {
@@ -160,18 +198,29 @@ func Pack(src string, rnd *rand.Rand, opts PackOptions) (string, error) {
 	b.WriteString("end\n")
 
 	b.WriteString("local " + tblName + "={\n")
-	for j := range encoded {
-		b.WriteString(quoteLua(encoded[j]))
-		b.WriteString(",\n")
+	for j, value := range encoded {
+		b.WriteString(quoteLua(value))
+		b.WriteString(",")
+		if opts.Sigil && j%4 == 3 {
+			b.WriteString(" --⟦ " + glyphRow(rnd, 3) + " ⟧")
+		}
+		b.WriteString("\n")
 	}
 	b.WriteString("}\n")
 
 	b.WriteString("local " + keyName + "={")
-	for j, s := range seeds {
-		if j > 0 {
+	for l, row := range keys {
+		if l > 0 {
 			b.WriteString(",")
 		}
-		b.WriteString(strconv.FormatInt(s, 10))
+		b.WriteString("{")
+		for j, s := range row {
+			if j > 0 {
+				b.WriteString(",")
+			}
+			b.WriteString(strconv.FormatInt(s, 10))
+		}
+		b.WriteString("}")
 	}
 	b.WriteString("}\n")
 
@@ -186,16 +235,17 @@ func Pack(src string, rnd *rand.Rand, opts PackOptions) (string, error) {
 
 	b.WriteString("local " + outName + "={}\n")
 	b.WriteString("for " + loopVar + "=1,#" + tblName + " do\n")
-	b.WriteString(outName + "[" + idxName + "[" + loopVar + "]]=" +
-		cryName + "(" + decName + "(" + tblName + "[" + loopVar + "])," +
-		keyName + "[" + loopVar + "])\n")
+	b.WriteString("local " + chunkVar + "=" + decName + "(" + tblName + "[" + loopVar + "])\n")
+	b.WriteString("for " + layerVar + "=#" + keyName + ",1,-1 do " +
+		chunkVar + "=" + cryName + "(" + chunkVar + "," + keyName + "[" + layerVar + "][" + loopVar + "]) end\n")
+	b.WriteString(outName + "[" + idxName + "[" + loopVar + "]]=" + chunkVar + "\n")
 	b.WriteString("end\n")
 	b.WriteString("local " + srcName + "=table.concat(" + outName + ")\n")
 
 	if opts.AntiTamper {
 		b.WriteString("local " + sumName + "=0\n")
-		b.WriteString("for i=1,#" + srcName + " do " + sumName + "=(" + sumName +
-			"+string.byte(" + srcName + ",i)*i)%65521 end\n")
+		b.WriteString("for " + stepVar + "=1,#" + srcName + " do " + sumName + "=(" + sumName +
+			"+string.byte(" + srcName + "," + stepVar + ")*" + stepVar + ")%65521 end\n")
 		b.WriteString("if " + sumName + "~=" + strconv.Itoa(sum) + " then return end\n")
 	}
 
@@ -207,7 +257,56 @@ func Pack(src string, rnd *rand.Rand, opts PackOptions) (string, error) {
 	b.WriteString("if type(" + loadName + ")~=\"function\" then return end\n")
 	b.WriteString(loadName + "(" + srcName + ")()\n")
 
+	if opts.Sigil {
+		b.WriteString("--" + glyphRow(rnd, 14) + "\n")
+	}
+
 	return b.String(), nil
+}
+
+// glyphSets are printable, newline-free UTF-8 runs used for the decorative
+// seal. They carry no meaning and never appear inside executable code.
+var glyphSets = []string{
+	"ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ",
+	"⌀⌁⌃⌄⌅⌆⌇⌌⌍⌎⌏⌐⌑⌒⌓⌔⌕⌖⌗",
+	"⟁⟐⟑⟒⟓⟔⟕⟖⟗⟘⟙⟚⟛",
+	"⧉⧊⧋⧌⧍⧎⧏⧐⧑⧒⧓⧔⧕",
+	"☰☱☲☳☴☵☶☷",
+	"✦✧✩✪✫✬✭✮✯✰",
+	"◈◉◊○◌◍◎●◐◑◒◓",
+	"⟅⟆⟇⟈⟉⟊⟋⟌⟍⟎⟏",
+	"ᛝᛞᛟᛠᛡᛢᛣᛤ",
+	"⌘⌙⌚⌛⌜⌝⌞⌟",
+}
+
+func glyphRow(rnd *rand.Rand, n int) string {
+	var b strings.Builder
+	for i := 0; i < n; i++ {
+		set := glyphSets[rnd.Intn(len(glyphSets))]
+		runes := []rune(set)
+		start := rnd.Intn(len(runes))
+		take := 3 + rnd.Intn(5)
+		for j := 0; j < take; j++ {
+			b.WriteRune(runes[(start+j)%len(runes)])
+		}
+		b.WriteByte(' ')
+	}
+	return strings.TrimSpace(b.String())
+}
+
+// sigil renders the seal that frames the loader. Purely decorative: it is a
+// comment block, so it cannot change how the chunk behaves.
+func sigil(rnd *rand.Rand, seed int64) string {
+	var b strings.Builder
+	b.WriteString("--[[ ⟁ ")
+	b.WriteString(glyphRow(rnd, 2))
+	b.WriteString(" · XORCIST · seal " + strconv.FormatInt(seed%0xFFFFFF, 16) + " · ")
+	b.WriteString(glyphRow(rnd, 2))
+	b.WriteString(" ⟁ ]]\n")
+	for i := 0; i < 3; i++ {
+		b.WriteString("--⟦ " + glyphRow(rnd, 4) + " ⟧\n")
+	}
+	return b.String()
 }
 
 func licenseGuard(lic License) string {

@@ -112,7 +112,7 @@ export function SiteHeader() {
             </div>
 
             {open && (
-                <div className="fixed inset-x-0 top-[72px] bottom-0 z-40 flex flex-col bg-bg lg:hidden">
+                <div className="fixed inset-x-0 top-[72px] bottom-0 z-40 flex flex-col overflow-y-auto bg-bg lg:hidden">
                     <nav className="wrap flex flex-1 flex-col py-4" aria-label="Mobile">
                         {links.map((item) => (
                             <Link

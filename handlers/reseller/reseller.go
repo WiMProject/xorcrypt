@@ -121,11 +121,9 @@ func Generate(r *web.Request) *web.Response {
 
 	if !user.IsAdmin() {
 		remaining := credit.Balance - form.Quantity
-		if credit.ID == 0 {
-			credit = models.ResellerCredit{UserID: user.ID}
-		}
 		credit.Balance = remaining
 		if credit.ID == 0 {
+			credit = models.ResellerCredit{UserID: user.ID, Balance: remaining}
 			if err := model.Create(r, &credit); err != nil {
 				return web.Fail(err)
 			}
@@ -149,9 +147,11 @@ func Generate(r *web.Request) *web.Response {
 	}
 
 	return web.Created(map[string]any{
-		"plan":  plan.Slug,
-		"keys":  issued,
-		"count": len(issued),
+		"plan":    plan.Slug,
+		"keys":    issued,
+		"count":   len(issued),
+		"balance": credit.Balance,
+		"unused":  form.Quantity,
 	})
 }
 

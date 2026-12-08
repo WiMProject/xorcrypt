@@ -6,6 +6,12 @@ export type User = {
     email: string;
     role: Role;
     phone: string;
+    headline: string;
+    default_profile: string;
+    default_layers: number;
+    default_watermark: string;
+    default_bind: string;
+    reduce_motion: boolean;
     created_at: string;
 };
 
@@ -38,6 +44,7 @@ export type Access = {
     expires_at: string | null;
     profile: string;
     max_bytes: number;
+    max_layers: number;
     unlimited: boolean;
 };
 
@@ -86,6 +93,11 @@ export type LedgerRow = {
     created_at: string;
 };
 
+export type SeriesPoint = {
+    day: string;
+    count: number;
+};
+
 export type SharedProps = {
     name: string;
     auth: User | null;
@@ -105,7 +117,7 @@ export type EncodeResult = {
         bytes_out: number;
         strings: number;
         numbers: number;
-        states: number;
+        flattened: number;
         dead: number;
         layers: number;
     };
