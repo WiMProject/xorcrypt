@@ -1,0 +1,272 @@
+{
+ "start": "2026-12-08T02:01:03.753Z",
+ "round": 1,
+ "idle": 0,
+ "errors": 0,
+ "status": "pass",
+ "history": [
+  {
+   "at": "2026-12-08T02:02:29.533Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 8,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-08T02:02:44.567Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 8,
+   "round": 1,
+   "reused": true,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-08T02:03:03.907Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 8,
+   "round": 1,
+   "reused": true,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-08T02:05:07.547Z",
+   "mode": "manual",
+   "status": "pass",
+   "fails": 0,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "url": "http://localhost:8123/",
+  "root": null,
+  "kind": null,
+  "category": null,
+  "primary": null,
+  "rounds": 3,
+  "start": "2026-12-08T02:01:03.753Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "8b63aa46a5ddbd25:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "649e5d4ef2c33088",
+ "page": "http://localhost:8123/",
+ "found": {
+  "fails": [],
+  "warns": [
+   {
+    "check": "cut-text",
+    "where": "p.t-stat.mo-cr > span.mo-cr__col:nth-of-type(1) > span.mo-cr__strip > span:nth-of-type(2) \"2\"",
+    "msg": "cut 43px at the bottom by the overflow of div.grid.gap-6 > div:nth-of-type(1) > p.t-stat.mo-cr > span.mo-cr__col:nth-of-type(1) (inside a held section or scroll scene, whose motion --quick does not check) (and 3 more like it: \"8\", \"4\", \"1\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "p.t-stat.mo-cr > span.mo-cr__col > span.mo-cr__strip > span:nth-of-type(2) \"4\"",
+    "msg": "cut 43px at the bottom by the overflow of div.grid.gap-6 > div:nth-of-type(2) > p.t-stat.mo-cr > span.mo-cr__col (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#profiles > div.wrap.flex > div.hidden > div.grid.gap-6 \"1 2 3 4 5 6 7 8 9 0 1 7 8 9 0 1 2 3 4 5 \"",
+    "msg": "starts an animation (1.4 s) the moment it is scrolled into view (an IntersectionObserver) on span.mo-cr__strip (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "pricing-tiers",
+    "where": "section#pricing > div.wrap.flex > div.grid.grid-cols-12 \"Starter 10 Days standard $4.99 256.0 KB \"",
+    "msg": "3 priced cards laid out as plans, with no subscription to choose",
+    "fix": "plan cards only for a subscription: show rooms, dishes or goods as themselves (a photograph, what it is, its price, one action)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "div.grid.grid-cols-12 > article.card.col-span-12:nth-of-type(1) > div.px-6.pb-6 > a.btn.btn--secondary \"Redeem a 10-day key\"",
+    "msg": "\"Redeem a 10-day key\" does not start with a verb (book, buy, try, start, get, see...) (and 2 more like it: \"Redeem a 20-day key\", \"Redeem a 35-day key\")",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-actions",
+    "where": "header.nav > div.wrap.nav__bar > div.hidden.items-center > a.btn.btn--primary \"Start a trial\"",
+    "msg": "2 labels for one target /register: \"Start a trial\", \"Protect a script\"",
+    "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-actions",
+    "where": "div.grid.grid-cols-12 > article.card.col-span-12:nth-of-type(1) > div.px-6.pb-6 > a.btn.btn--secondary \"Redeem a 10-day key\"",
+    "msg": "3 labels for one target /keys: \"Redeem a 10-day key\", \"Redeem a 20-day key\", \"Redeem a 35-day key\"",
+    "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-actions",
+    "where": "(the page)",
+    "msg": "the main action \"Start a trial\" does not read word for word the same in the closing section",
+    "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "centre-axis",
+    "where": "section.hero > div.wrap > div.hero-text > span.pill \"LUA 5.1 AND LUAU\"",
+    "msg": "centred text 7px right of the middle of its page (727px against 720px)",
+    "fix": "centre the block on its container (margin-inline: auto), or set it on the left grid",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "body-size",
+    "where": "div.col-span-12.flex > div.flex.flex-col > div.py-5.border-t > p.mt-2.leading-relaxed \"The file goes through a Lua 5.1 parser. \"",
+    "msg": "8 of 10 paragraphs of running text are set under 16px (15px)",
+    "fix": "set running text at 16px or more",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "effects-fit",
+    "where": "(the page)",
+    "msg": "no page kind found (--page or --type, <html data-type>, <meta name=\"page-type\">, <meta name=\"site-kind\">, or a title written \"Name: what it is for whom\"): effects, prices and pictures were not judged against what the page is",
+    "fix": "mark the kind as the starter does: <html data-type=\"tech|product|place|service\"> and <meta name=\"site-kind\">, or pass --page <kind>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "empty-area",
+    "where": "div#app > footer.closing.bg-raised \"Lua protection, ready when the script sh\"",
+    "msg": "38% of the section is empty: 160px of empty rows between its content, 15% beside content that covers under half the container, in its 720px of rows (WARN over 35%, FAIL over 50%)",
+    "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "header.nav > div.wrap.nav__bar > div.flex.items-center:nth-of-type(1) > a.flex.items-center \"XoRCrypt home\"",
+    "msg": "the first Tab stop is \"XoRCrypt home\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "share-meta",
+    "where": "head",
+    "msg": "the head lacks og:title, og:description, og:image, twitter:card: a shared link shows no picture or title of its own",
+    "fix": "copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "header.nav > div.wrap.nav__bar > div.flex.items-center > a.flex.items-center \"XoRCrypt\"",
+    "msg": "a 107x27px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div:nth-of-type(2) > ul.flex.flex-col > li:nth-of-type(1) > a.text-muted.no-underline \"How it works\"",
+    "msg": "a 83x18px tap target (and 1 more like it on this screen): under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#profiles \"One engine, three Lua profiles.\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "heading-scale",
+    "where": "div.col-span-12.flex > div.flex.flex-col > div.py-5.border-t > h3.h3 \"01Parses the Lua chunk\"",
+    "msg": "the h3s (24px) are only 1.25x smaller than the h2s (30px): one level a clear step (1.3x or more) below the other",
+    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "proximity",
+    "where": "div.grid.grid-cols-12 > article.card.col-span-12:nth-of-type(1) > div.flex.flex-1 > div.mt-5.border \"256.0 KB per payload 10-day window from \"",
+    "msg": "stacked at this width, the visual starts 23px under the text and buttons above it (\"256.0 KB per payload 10-day wi\"): it reads glued to them (and 2 more like it: \"1.0 MB per payload 20-da\", \"2.0 MB per payload 35-da\")",
+    "fix": "give the stacked split the section's own gap between text and visual (40px or more on a phone)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 79,
+   "layout": 14
+  }
+ },
+ "open": [],
+ "waived": [],
+ "warnCount": 19,
+ "at": "2026-12-08T02:05:07.548Z"
+}

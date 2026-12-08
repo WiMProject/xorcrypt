@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <mask id="k" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect width="200" height="200" fill="#fff"/>
+      <rect x="0" y="88" width="200" height="24" fill="#000"/>
+      <rect x="88" y="0" width="24" height="200" fill="#000"/>
+      <path fill-rule="evenodd" fill="#000" d="M55 31a24 24 0 1 0 .1 0Zm0 12a12 12 0 1 1-.1 0Z"/>
+      <path fill-rule="evenodd" fill="#000" d="M130 128h15c7 0 11.6 3.9 11.6 9.4 0 3.9-2.1 6.9-5.8 8.3l9.2 12.3h-8.7l-7.8-11.3h-4.8V158H130Zm8.2 5.8v7.5h5.4c2.7 0 4.4-1.4 4.4-3.8s-1.7-3.7-4.4-3.7Z"/>
+    </mask>
+  </defs>
+  <rect width="200" height="200" rx="24" fill="#f2f0ea"/>
+  <g mask="url(#k)">
+    <rect x="-60" y="67" width="320" height="66" fill="#101214" transform="rotate(45 100 100)"/>
+    <rect x="-60" y="67" width="320" height="66" fill="#101214" transform="rotate(-45 100 100)"/>
+  </g>
+</svg>
