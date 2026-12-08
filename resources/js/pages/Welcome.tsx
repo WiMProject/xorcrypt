@@ -144,7 +144,7 @@ export default function Welcome({ plans }: Props) {
                                         <div className="grid grid-cols-12 divide-x divide-line">
                                             <div className="col-span-6 px-6 py-5">
                                                 <p className="label">Bytes out</p>
-                                                <p className="mono mt-2 text-[26px] leading-none text-ink">2,298</p>
+                                                <p className="mono mt-2 text-[26px] leading-none text-ink">9,812</p>
                                                 <p className="mt-2 text-[13px] text-faint">From a 48 byte file</p>
                                             </div>
                                             <div className="col-span-6 px-6 py-5">
@@ -156,10 +156,10 @@ export default function Welcome({ plans }: Props) {
                                         <div className="border-t border-line bg-panel p-5">
                                             <p className="label mb-3 text-panel-faint">First line of the output</p>
                                             <pre className="code whitespace-pre-wrap break-all text-panel-muted">
-                                                <code>{'local _yaKd="n+b#g5G-}W)HjlTMCQmD42%NEy|:~0u<YreSA91.$V,B*{=Z"'}</code>
+                                                <code>{'{1716311476,2894921564,2456666344, --⟦⟁⟂⟃⟧'}</code>
                                             </pre>
                                             <p className="mono mt-3 text-[11px] text-panel-faint">
-                                                no readable string left · 47 chars in, 2,298 out
+                                                no readable string left · 47 chars in, 9,812 out
                                             </p>
                                         </div>
                                         <div className="flex items-center justify-between border-t border-line px-6 py-4 text-[13px] text-muted">

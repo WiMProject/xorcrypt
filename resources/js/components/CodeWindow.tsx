@@ -10,16 +10,15 @@ const source: Array<[string, string]> = [
 ];
 
 const output = [
-    'local _yaKd="n+b#g5G-}W)HjlTMCQmD42%N"',
-    'local _Ejnc={} for i=1,#_yaKd do',
-    '  _Ejnc[_yaKd:sub(i,i)]=i-1 end',
-    'local function _zUHH(s) local t={}',
-    'local n=0 for i=1,#s,5 do local v=0',
-    '  for j=i,i+4 do local c=_Ejnc[s:sub',
-    '    (j,j)] if not c then return "" end',
-    '    v=v*85+c end t[n+1]=string.char(',
-    '    v//16777216%256) n=n+4 end',
-    'return table.concat(t) end',
+    '--[[ ⟁ ᚠᚢᚦᚨᚱ · XORCIST · seal 67932 · ⟡⚸⟡ ]]',
+    'local _xyaQ={',
+    '{1716311476,2894921564,2456666344, --⟦⟁⟂⟃⟧',
+    '2215272104,1927402161,4179556590},',
+    '{3333899893,3597427804,1923552932, --⟦⧉⧊⟧',
+    '3847366147,2292498315,403492078},',
+    '{701715777,1296974890,4034989987, --⟦ᛝᛞ⟧',
+    '989523355,3170323168,1634889457},',
+    '}',
 ];
 
 export function CodeWindow() {
@@ -71,7 +70,7 @@ export function CodeWindow() {
                             </svg>
                             protected
                         </span>
-                        <span className="mono text-[10px] text-panel-accent normal-case">17 layers</span>
+                        <span className="mono text-[10px] text-panel-accent normal-case">12 layers</span>
                     </div>
                     <div className="code text-panel-muted">
                         {output.map((line, index) => (
@@ -94,7 +93,7 @@ export function CodeWindow() {
                     <span className="h-1.5 w-1.5 rounded-full bg-panel-accent" />
                     Lua 5.1 and Luau
                 </span>
-                <span className="mono text-panel-faint">1.2 KB → 9.7 KB</span>
+                <span className="mono text-panel-faint">1.2 KB → 16.4 KB</span>
             </div>
         </div>
     );

@@ -278,6 +278,60 @@ func TestProtectRejectsBroken(t *testing.T) {
 	}
 }
 
+func TestPackedPayloadLeavesNoReadableStrings(t *testing.T) {
+	src := `local secret = "SUPER_SECRET_TOKEN_12345" print(secret)`
+	res, err := Protect(src, DefaultOptions())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(res.Source, "⟦") {
+		t.Fatal("expected glyph rails in the sigil output")
+	}
+	for _, line := range strings.Split(res.Source, "\n") {
+		if strings.Count(line, `"`) != 2 {
+			continue
+		}
+		start := strings.Index(line, `"`)
+		end := strings.LastIndex(line, `"`)
+		if end-start-1 >= 40 {
+			t.Fatalf("a long string literal survived into the loader: %q", line)
+		}
+	}
+	if !strings.Contains(res.Source, "XORCIST") {
+		t.Fatal("expected the seal banner")
+	}
+	if !strings.Contains(res.Source, "⟦") {
+		t.Fatal("expected glyph rails in the sigil output")
+	}
+}
+
+func TestPackedOutputRunsAtEveryDepth(t *testing.T) {
+	src := `local total = 0
+for i = 1, 5 do total = total + i end
+print(total)`
+	want, err := runLua(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, layers := range []int{1, 2, 5, 8, 12} {
+		opts := DefaultOptions()
+		opts.Seed = 9001
+		opts.Layers = layers
+		res, err := Protect(src, opts)
+		if err != nil {
+			t.Fatalf("layers %d: %v", layers, err)
+		}
+		got, err := runLua(res.Source)
+		if err != nil {
+			t.Fatalf("layers %d: run failed: %v\n%s", layers, err, res.Source)
+		}
+		if got != want {
+			t.Fatalf("layers %d: got %q want %q", layers, got, want)
+		}
+	}
+}
 func TestProtectDeterministicWithSeed(t *testing.T) {
 	src := `local a = 1 print(a)`
 	opts := DefaultOptions()

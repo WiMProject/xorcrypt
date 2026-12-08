@@ -6,6 +6,6 @@
  "category": "Lua code protection",
  "primary": "Protect a script",
  "rounds": 3,
- "start": "2026-12-08T14:54:01.022Z",
+ "start": "2026-12-08T15:24:06.060Z",
  "by": "gate.mjs --start"
 }

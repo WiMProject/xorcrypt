@@ -21,25 +21,32 @@ export function AuthShell({ title, meta, children }: { title: string; meta: stri
                         <p className="label">Output preview</p>
                         <div className="mt-5 overflow-hidden rounded-md border border-panel-line bg-panel p-5">
                             <pre className="code leading-relaxed text-panel-muted">
-                                <code>{`local _yaKd="n+b#g5G-}W)HjlTMCQmD42%NEy|:~0u<YreSA91.$V,B*{=Z"
-local _Ejnc={} for i=1,#_yaKd do _Ejnc[_yaKd:sub(i,i)]=i-1 end
-local function _zUHH(s)
-local t={} local n=0
-for i=1,#s,5 do local v=0
-for j=i,i+4 do local c=_Ejnc[s:sub(j,j)] if not c then return "" end v=v*85+c end
-t[n+1]=string.char(math.floor(v/16777216)%256)
-t[n+2]=string.char(math.floor(v/65536)%256)
-t[n+3]=string.char(math.floor(v/256)%256)
-t[n+4]=string.char(v%256) n=n+4
+                                <code>{`--[[ ⟁ ᚠᚢᚦᚨᚱ · XORCIST · seal 67932 · ⟡⚸⟡ ]]
+local _xyaQ={
+{1716311476,2894921564,2456666344, --⟦⟁⟂⟃⟧
+2215272104,1927402161,4179556590},
+{3333899893,3597427804,1923552932, --⟦⧉⧊⟧
+3847366147,2292498315,403492078},
+{701715777,1296974890,4034989987, --⟦ᛝᛞ⟧
+989523355,3170323168,1634889457},
+}
+local _rLqA=7
+local function _uWpE(t)
+local o={}local n=0
+for i=1,#t do local v=t[i]
+o[n+1]=string.char(v//16777216%256)
+o[n+2]=string.char(v//65536%256)
+o[n+3]=string.char(v//256%256)
+o[n+4]=string.char(v%256) n=n+4
 end
-return table.concat(t)
+return table.concat(o)
 end`}</code>
                             </pre>
                         </div>
                     </div>
 
                     <div className="max-w-[380px]">
-                        <p className="h3">Seventeen layers, one file.</p>
+                        <p className="h3">Twelve layers, one file.</p>
                         <p className="mt-3 text-[15px] leading-relaxed text-muted">
                             Strings, numbers, control flow and the loader itself are rebuilt per job. The seed changes
                             the output, so two runs of the same file never match.

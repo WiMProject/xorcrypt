@@ -391,7 +391,7 @@ export default function Encode({ access }: Props) {
                                 protected.lua
                             </span>
                             <span className="glyph-rail max-w-[55%] text-panel-faint" aria-hidden="true">
-                                ⟁⟂⟃⟄⟅⟆ ⧉⧊⧋⧌ ⌀⌁⌃⌄ ᛝᛞᛟ ᚠᚢᚦᚨ ✦✧✩
+                                ⟁⟂⟃⟄⟅⟆ ⧉⧊⧋⧌ ⌀⌁⌃⌄ ᛝᛞᛟ ᚠᚢᚦᚨ ⚚⚛⚜ ⛢⛣ ✦✧✩ ⍣⍤ ↀↁ ⌬⍟
                             </span>
                         </div>
                         <pre className="code max-h-[420px] overflow-auto p-5 text-[12px] leading-[1.7] text-panel-muted">

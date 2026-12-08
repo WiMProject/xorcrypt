@@ -1,34 +1,16 @@
 {
- "start": "2026-12-08T14:54:01.022Z",
- "round": 1,
+ "start": "2026-12-08T15:24:06.060Z",
+ "round": 0,
  "idle": 0,
  "errors": 0,
  "status": "pass",
  "history": [
   {
-   "at": "2026-12-08T14:55:43.200Z",
-   "mode": "manual",
-   "status": "fail",
-   "fails": 1,
-   "round": 1,
-   "reused": false,
-   "stopHookActive": false
-  },
-  {
-   "at": "2026-12-08T14:56:22.635Z",
-   "mode": "manual",
-   "status": "fail",
-   "fails": 1,
-   "round": 1,
-   "reused": true,
-   "stopHookActive": false
-  },
-  {
-   "at": "2026-12-08T14:58:06.699Z",
+   "at": "2026-12-08T15:25:43.623Z",
    "mode": "manual",
    "status": "pass",
    "fails": 0,
-   "round": 1,
+   "round": 0,
    "reused": false,
    "stopHookActive": false
   }
@@ -42,15 +24,11 @@
   "category": "Lua code protection",
   "primary": "Protect a script",
   "rounds": 3,
-  "start": "2026-12-08T14:54:01.022Z",
+  "start": "2026-12-08T15:24:06.060Z",
   "by": "gate.mjs --start"
  },
  "manual": true,
- "roundKey": "ff6c3cdf71d0cfb5:da39a3ee",
- "roundFree": false,
- "idleFree": false,
- "blockKey": null,
- "fp": "12d468705c431437",
+ "fp": "fa46704841a5984a",
  "page": "http://127.0.0.1:8123/",
  "found": {
   "fails": [],
@@ -242,12 +220,12 @@
   ],
   "crashed": [],
   "seconds": {
-   "consistency": 78,
+   "consistency": 79,
    "layout": 14
   }
  },
  "open": [],
  "waived": [],
  "warnCount": 18,
- "at": "2026-12-08T14:58:06.701Z"
+ "at": "2026-12-08T15:25:43.624Z"
 }
